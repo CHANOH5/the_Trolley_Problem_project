@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>윤리 딜레마 엘리베이터</title>
+  <style>
+    :root{--bg:#0b0b0b;--panel:#151515;--line:#2d2d2d;--text:#efefef;--muted:#a5a5a5;--m1:#494949;--m2:#2f2f2f;--m3:#242424;--wood1:#6e4b31;--wood2:#4e321f;--wood3:#2f1e14;--safe:#3f5646;--warn:#6b3f3f}
+    *{box-sizing:border-box} html,body{margin:0;min-height:100%;background:radial-gradient(900px 500px at 10% 0,rgba(255,255,255,.04),transparent 60%),linear-gradient(180deg,#161616,#090909);color:var(--text);font-family:"Noto Sans KR",sans-serif}
+    body{padding:18px 12px 32px}.app{max-width:1100px;margin:0 auto;display:grid;gap:12px}.panel{background:rgba(20,20,20,.96);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+    .top,.meta,.scene,.results,.done{padding:14px 16px}.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#8a8a8a}.brand h1{margin:2px 0 0;font-size:20px}.toolbar,.controls,.done-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .progress,.hint,.feedback,.results-note,.done-copy{color:var(--muted);font-size:13px}.qidx{font-size:12px;color:#8d8d8d;letter-spacing:.12em;text-transform:uppercase}.qtitle{margin:0;font-size:clamp(18px,2vw,24px);line-height:1.35}
+    .scene{display:grid;gap:12px}.scene-msg{justify-self:center;min-height:38px;padding:8px 14px;border-radius:999px;border:1px solid #3a3a3a;background:#101010;display:grid;place-items:center;font-size:14px;opacity:0;transform:translateY(4px);transition:.2s;pointer-events:none;text-align:center}
+    .scene-msg.show{opacity:1;transform:none}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .card{border:1px solid #2b2b2b;border-radius:14px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.01) 0 1px,transparent 1px 3px),linear-gradient(180deg,#1a1a1a,#121212);padding:12px;display:grid;grid-template-rows:auto auto 1fr;gap:10px;position:relative;overflow:hidden;transition:.18s}
+    .card-head{display:flex;justify-content:space-between;align-items:center}.ab{width:28px;height:28px;border-radius:999px;border:1px solid #474747;background:#252525;display:grid;place-items:center;font-weight:700;font-size:13px}
+    .badge{border:1px solid #3b3b3b;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:700;letter-spacing:.06em}
+    .opt{margin:0;color:#d7d7d7;font-size:14px;line-height:1.45;white-space:pre-line;min-height:84px}
+    .shaft{position:relative;min-height:340px;border:1px solid #2d2d2d;border-radius:12px;overflow:hidden;background:linear-gradient(90deg,rgba(255,255,255,.03),transparent 18%,transparent 82%,rgba(255,255,255,.03)),linear-gradient(180deg,#202020,#111 56%,#090909);box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
+    .shaft-top{position:absolute;inset:8px 10px auto;z-index:7;height:34px;border-radius:10px;border:1px solid #4e4e4e;background:repeating-linear-gradient(90deg,rgba(255,255,255,.015) 0 1px,transparent 1px 4px),linear-gradient(180deg,var(--m1),var(--m2));display:flex;align-items:center;justify-content:space-between;padding:0 10px}
+    .shaft-top .label{font-size:10px;letter-spacing:.12em;color:#cdcdcd;text-transform:uppercase}.floor{min-width:62px;text-align:center;border:1px solid #3a3a3a;border-radius:6px;background:#0d0f0d;color:#bcffd0;font:700 13px ui-monospace,Consolas;padding:4px 6px;text-shadow:0 0 8px rgba(115,255,156,.15)}
+    .well{position:absolute;inset:46px 10px 12px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.03);background:linear-gradient(180deg,#1a1a1a,#101010);z-index:1}
+    .guide{position:absolute;top:0;bottom:0;width:4px;border-radius:99px;background:linear-gradient(180deg,#6a6a6a,#2d2d2d);opacity:.35}.guide.l{left:8px}.guide.r{right:8px}
+    .fline{position:absolute;left:14px;right:14px;display:flex;gap:8px;align-items:center;opacity:.22}.fline::before{content:attr(data-f);min-width:24px;color:#8e8e8e;font:10px ui-monospace,Consolas}.fline::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.16),transparent 72%)}
+    .fade{position:absolute;inset:62% 0 0;background:linear-gradient(180deg,transparent,#070707 95%);z-index:4}
+    .impact{position:absolute;left:14px;right:14px;bottom:10px;height:90px;z-index:4;pointer-events:none;opacity:0}
+    .dust{position:absolute;left:50%;bottom:4px;transform:translateX(-50%) scale(.7);width:120px;height:56px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(170,170,170,.22) 0%,rgba(130,130,130,.12) 42%,rgba(90,90,90,0) 70%);filter:blur(3px)}
+    .dust.d2{width:150px;height:64px;bottom:0;opacity:.75;filter:blur(5px)}
+    .shard{position:absolute;bottom:8px;width:8px;height:3px;background:linear-gradient(90deg,#777,#555);border:1px solid #2f2f2f;border-radius:1px;opacity:0}
+    .shard.s1{left:34%;transform:rotate(-18deg)} .shard.s2{left:45%;width:6px} .shard.s3{left:55%;width:7px;transform:rotate(12deg)} .shard.s4{left:66%;width:5px;transform:rotate(20deg)}
+    .car{position:absolute;left:50%;top:18px;transform:translateX(-50%);width:min(164px,calc(100% - 32px));height:128px;border-radius:10px;border:1px solid #5a5147;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.01) 18%,transparent 18%),repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 2px,transparent 2px 8px),linear-gradient(180deg,var(--wood1),var(--wood2) 45%,var(--wood3));box-shadow:0 8px 14px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.08);z-index:3;overflow:hidden;will-change:transform,opacity,filter}
+    .car::before{content:"";position:absolute;top:6px;left:14px;right:14px;height:10px;border-radius:99px;background:radial-gradient(ellipse at center,rgba(255,245,210,.18),transparent 72%)} .car::after{content:"";position:absolute;inset:10px 10px 20px;border-radius:6px;border:1px solid rgba(255,255,255,.06)}
+    .car-floor{position:absolute;left:0;right:0;bottom:0;height:26px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 3px,transparent 3px 7px),linear-gradient(180deg,#2f2219,#1a120d);border-top:1px solid rgba(255,255,255,.05)}
+    .chars{position:absolute;left:10px;right:10px;bottom:20px;height:44px;display:flex;align-items:flex-end;justify-content:center;gap:8px;z-index:2}
+    .character{position:relative;width:32px;height:32px;flex:0 0 32px;image-rendering:pixelated;transform-origin:center bottom;animation:idle 1.8s ease-in-out infinite;--skin:#f6c49c;--hair:#2c2c2c;--shirt:#7bc6ff;--pants:#44506c;--o:#1b1b1b}
+    .character[data-d="1"]{animation-delay:.2s}.character[data-d="2"]{animation-delay:.45s}
+    .character.hat{--shirt:#9dd68f;--pants:#4e5769;--hair:#47392d}.character.red{--hair:#bb5d4a;--shirt:#f7b59f;--pants:#5f4f73}.character.blue{--hair:#5f8fe8;--shirt:#9fc3ff;--pants:#48576f}
+    .character span{position:absolute;display:block}
+    .p-hat{left:6px;top:0;width:20px;height:5px;background:#e7cd55;border:1px solid var(--o);border-radius:2px;display:none}.character.hat .p-hat{display:block}
+    .p-hat::after{content:"";position:absolute;left:4px;top:-3px;width:10px;height:4px;background:#dfb639;border:1px solid var(--o);border-bottom:none;border-radius:2px 2px 0 0}
+    .p-hair{left:7px;top:1px;width:18px;height:6px;background:var(--hair);border:1px solid var(--o);border-bottom:none;border-radius:2px 2px 0 0}
+    .p-head{left:8px;top:3px;width:16px;height:12px;background:var(--skin);border:1px solid var(--o);border-radius:2px}
+    .p-eye{top:7px;width:2px;height:2px;background:#1c1c1c;z-index:3}.p-eye.l{left:12px}.p-eye.r{left:18px}
+    .p-mouth{left:14px;top:11px;width:4px;height:1px;background:#844f4f;z-index:3}.p-body{left:9px;top:15px;width:14px;height:9px;background:var(--shirt);border:1px solid var(--o);border-radius:2px}
+    .p-arm{top:16px;width:3px;height:8px;background:var(--skin);border:1px solid var(--o);border-radius:1px}.p-arm.l{left:6px}.p-arm.r{left:23px}
+    .p-leg{top:24px;width:4px;height:7px;background:var(--pants);border:1px solid var(--o);border-radius:1px}.p-leg.l{left:11px}.p-leg.r{left:17px}
+    .p-shoe{top:30px;width:5px;height:2px;background:#1e1e1e;border-radius:1px}.p-shoe.l{left:10px}.p-shoe.r{left:17px}
+    .frame{position:absolute;inset:46px 10px 12px;z-index:5;pointer-events:none}.j,.lintel,.sill{position:absolute;border:1px solid #5d5d5d;background:repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 1px,transparent 1px 4px),linear-gradient(180deg,var(--m1),var(--m2) 45%,var(--m3))}
+    .j{top:0;bottom:0;width:14px;border-radius:8px}.j.l{left:0}.j.r{right:0}.lintel{top:0;left:0;right:0;height:12px;border-radius:8px 8px 5px 5px}.sill{left:0;right:0;bottom:0;height:12px;border-radius:5px 5px 8px 8px;background:linear-gradient(180deg,#545454,#363636)}
+    .card[data-status="SELECTED"]{border-color:#6a5b45;box-shadow:0 0 0 1px rgba(106,91,69,.3),0 0 20px rgba(106,91,69,.12)} .card[data-status="DROPPING"]{border-color:var(--warn);box-shadow:0 0 0 1px rgba(107,63,63,.3),0 0 22px rgba(188,108,108,.16)}
+    .card[data-status="SAFE"]{border-color:var(--safe);box-shadow:0 0 0 1px rgba(63,86,70,.28),0 0 20px rgba(160,200,170,.12)} .card[data-status="SAFE"] .floor{color:#caffd7}
+    .card[data-status="DROPPING"] .floor{color:#ffd9d9;border-color:#563c3c;text-shadow:0 0 8px rgba(255,130,130,.2)}
+    .card.is-dropping .car{animation:drop 900ms cubic-bezier(.08,.92,.18,1) forwards}.card.is-dropping .chars{animation:shake 120ms linear 8}.card.has-fallen .car{opacity:0;transform:translateX(-50%) translateY(420px)}
+    .card.impact-burst .impact{animation:impact-show 520ms ease-out forwards}
+    .card.impact-burst .dust{animation:dust-rise 680ms cubic-bezier(.17,.75,.25,1) forwards}
+    .card.impact-burst .dust.d2{animation-duration:820ms}
+    .card.impact-burst .shard{animation:shard-pop 560ms ease-out forwards}
+    .card.impact-burst .shard.s1{animation-delay:0ms}.card.impact-burst .shard.s2{animation-delay:30ms}.card.impact-burst .shard.s3{animation-delay:20ms}.card.impact-burst .shard.s4{animation-delay:45ms}
+    .card[data-status="DROPPING"] .character{animation-play-state:paused}
+    .results{display:grid;gap:10px}.results-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.results h3{margin:0;font-size:15px}.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .rcard{border:1px solid #2b2b2b;border-radius:12px;background:#141414;padding:12px;display:grid;gap:8px}.rcard h4{margin:0;font-size:13px}.meta-text{color:var(--muted);font-size:12px}
+    .row{display:grid;grid-template-columns:20px 1fr 46px;gap:8px;align-items:center}.lab{font-size:12px;color:var(--muted);font-weight:700}.track{height:10px;border-radius:99px;background:#262626;border:1px solid #313131;overflow:hidden}
+    .fill{height:100%;border-radius:99px}.fill.a{background:linear-gradient(90deg,#d7d7d7,#f7f7f7)}.fill.b{background:linear-gradient(90deg,#6d6d6d,#a6a6a6)}.val{text-align:right;font-size:12px;font-weight:600}
+    .btn{appearance:none;border:1px solid #424242;border-radius:999px;background:#262626;color:var(--text);font-size:14px;font-weight:700;min-height:44px;padding:11px 18px;cursor:pointer;transition:.14s}.btn:hover:not(:disabled){background:#313131;border-color:#565656;transform:translateY(-1px)} .btn:focus-visible{outline:3px solid rgba(180,180,180,.25);outline-offset:2px}
+    .btn.primary{background:#e8e8e8;color:#111;border-color:#ececec}.btn.primary:hover:not(:disabled){background:#f5f5f5;border-color:#f5f5f5}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .hidden{display:none!important}
+    @keyframes idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}} @keyframes shake{0%{transform:translateX(0)}25%{transform:translateX(-1px)}75%{transform:translateX(1px)}100%{transform:translateX(0)}}
+    @keyframes drop{0%{transform:translateX(-50%) translateY(0);opacity:1}6%{transform:translateX(calc(-50% - 1px)) translateY(6px)}14%{transform:translateX(calc(-50% + 1px)) translateY(28px)}28%{transform:translateX(calc(-50% - 1px)) translateY(120px)}50%{transform:translateX(calc(-50% + 1px)) translateY(250px);opacity:.98}72%{transform:translateX(-50%) translateY(360px);opacity:.82}100%{transform:translateX(-50%) translateY(500px);opacity:0}}
+    @keyframes impact-show{0%{opacity:0}1%{opacity:1}100%{opacity:1}}
+    @keyframes dust-rise{0%{opacity:0;transform:translateX(-50%) translateY(10px) scale(.75)}18%{opacity:.95}100%{opacity:0;transform:translateX(-50%) translateY(-22px) scale(1.15)}}
+    @keyframes shard-pop{0%{opacity:0;transform:translateY(0) rotate(0deg) scale(.8)}18%{opacity:1}100%{opacity:0;transform:translate(var(--sx,0px),var(--sy,-28px)) rotate(var(--sr,30deg)) scale(1)}}
+    @media (max-width:920px){.grid,.rgrid{grid-template-columns:1fr}.opt{min-height:0}.scene-msg{width:100%;border-radius:12px}} 
+    @media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important;animation-iteration-count:1!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="panel top">
+      <div class="brand"><div class="eyebrow">Ethical Elevator</div><h1>윤리 딜레마 선택</h1></div>
+      <div class="toolbar">
+        <button class="btn" id="summaryBtn" type="button">전체 결과</button>
+        <button class="btn" id="resetBtn" type="button">성별/연령대 변경</button>
+      </div>
+    </section>
+    <section class="panel meta">
+      <div class="progress" id="progressText">진행도: 불러오는 중...</div>
+      <div class="qidx" id="questionIndexLabel">문항 - / -</div>
+      <h2 class="qtitle" id="questionTitle">문항을 불러오는 중...</h2>
+      <div class="hint" id="questionHint">A 또는 B를 선택하세요.</div>
+    </section>
+    <section class="panel scene">
+      <div class="scene-msg" id="sceneMessage">당신의 선택이 반영되었습니다. 결과를 확인하세요.</div>
+      <div class="grid">
+        <article class="card" id="cardA" data-side="A" data-status="READY">
+          <div class="card-head"><span class="ab">A</span><span class="badge" id="statusA">READY</span></div>
+          <p class="opt" id="optionAText"></p>
+          <div class="shaft">
+            <div class="shaft-top"><span class="label">Floor Panel</span><span class="floor" id="floorA">F00</span></div>
+            <div class="well">
+              <span class="guide l"></span><span class="guide r"></span>
+              <span class="fline" data-f="12" style="top:10%"></span><span class="fline" data-f="08" style="top:32%"></span><span class="fline" data-f="04" style="top:54%"></span><span class="fline" data-f="01" style="top:77%"></span>
+              <div class="fade"></div>
+              <div class="car" id="carA"><div class="chars" id="charsA"></div><div class="car-floor"></div></div>
+              <div class="impact" aria-hidden="true"><span class="dust"></span><span class="dust d2"></span><span class="shard s1" style="--sx:-22px;--sy:-20px;--sr:-40deg"></span><span class="shard s2" style="--sx:-8px;--sy:-34px;--sr:25deg"></span><span class="shard s3" style="--sx:14px;--sy:-30px;--sr:42deg"></span><span class="shard s4" style="--sx:28px;--sy:-16px;--sr:-18deg"></span></div>
+            </div>
+            <div class="frame"><span class="j l"></span><span class="j r"></span><span class="lintel"></span><span class="sill"></span></div>
+          </div>
+        </article>
+        <article class="card" id="cardB" data-side="B" data-status="READY">
+          <div class="card-head"><span class="ab">B</span><span class="badge" id="statusB">READY</span></div>
+          <p class="opt" id="optionBText"></p>
+          <div class="shaft">
+            <div class="shaft-top"><span class="label">Floor Panel</span><span class="floor" id="floorB">F00</span></div>
+            <div class="well">
+              <span class="guide l"></span><span class="guide r"></span>
+              <span class="fline" data-f="12" style="top:10%"></span><span class="fline" data-f="08" style="top:32%"></span><span class="fline" data-f="04" style="top:54%"></span><span class="fline" data-f="01" style="top:77%"></span>
+              <div class="fade"></div>
+              <div class="car" id="carB"><div class="chars" id="charsB"></div><div class="car-floor"></div></div>
+              <div class="impact" aria-hidden="true"><span class="dust"></span><span class="dust d2"></span><span class="shard s1" style="--sx:-22px;--sy:-20px;--sr:-40deg"></span><span class="shard s2" style="--sx:-8px;--sy:-34px;--sr:25deg"></span><span class="shard s3" style="--sx:14px;--sy:-30px;--sr:42deg"></span><span class="shard s4" style="--sx:28px;--sy:-16px;--sr:-18deg"></span></div>
+            </div>
+            <div class="frame"><span class="j l"></span><span class="j r"></span><span class="lintel"></span><span class="sill"></span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+    <div class="feedback" id="voteMsg"></div>
+    <section class="controls">
+      <button class="btn primary" id="chooseA" type="button">A 선택</button>
+      <button class="btn primary" id="chooseB" type="button">B 선택</button>
+      <button class="btn hidden" id="nextBtn" type="button">다음 문항</button>
+    </section>
+    <section class="panel results hidden" id="resultCard">
+      <div class="results-head"><h3>결과 통계</h3><div class="results-note">정답은 없습니다. 통계 사실만 제공합니다.</div></div>
+      <div class="rgrid"><div class="rcard" id="overallResult"></div><div class="rcard" id="segmentResult"></div></div>
+    </section>
+    <section class="panel done hidden" id="doneCard">
+      <h3 style="margin:0;font-size:17px">20문항을 모두 완료했습니다.</h3>
+      <div class="done-copy">전체 결과에서 모든 문항의 통계를 확인할 수 있습니다.</div>
+      <div class="done-actions">
+        <button class="btn primary" id="doneSummaryBtn" type="button">전체 결과 보기</button>
+        <button class="btn" id="restartBtn" type="button">처음부터 다시</button>
+      </div>
+    </section>
+  </main>
+  <script>
+    class ElevatorDilemmaApp {
+      constructor() {
+        this.ui = {
+          progressText: document.getElementById("progressText"),
+          questionIndexLabel: document.getElementById("questionIndexLabel"),
+          questionTitle: document.getElementById("questionTitle"),
+          questionHint: document.getElementById("questionHint"),
+          sceneMessage: document.getElementById("sceneMessage"),
+          voteMsg: document.getElementById("voteMsg"),
+          optionAText: document.getElementById("optionAText"),
+          optionBText: document.getElementById("optionBText"),
+          chooseA: document.getElementById("chooseA"),
+          chooseB: document.getElementById("chooseB"),
+          nextBtn: document.getElementById("nextBtn"),
+          summaryBtn: document.getElementById("summaryBtn"),
+          resetBtn: document.getElementById("resetBtn"),
+          doneSummaryBtn: document.getElementById("doneSummaryBtn"),
+          restartBtn: document.getElementById("restartBtn"),
+          cardA: document.getElementById("cardA"),
+          cardB: document.getElementById("cardB"),
+          statusA: document.getElementById("statusA"),
+          statusB: document.getElementById("statusB"),
+          floorA: document.getElementById("floorA"),
+          floorB: document.getElementById("floorB"),
+          charsA: document.getElementById("charsA"),
+          charsB: document.getElementById("charsB"),
+          resultCard: document.getElementById("resultCard"),
+          overallResult: document.getElementById("overallResult"),
+          segmentResult: document.getElementById("segmentResult"),
+          doneCard: document.getElementById("doneCard")
+        };
+        this.state = "READY"; // READY | A_DROPPING | B_DROPPING | DONE
+        this.currentQuestionId = null;
+        this.currentIndex = 0;
+        this.totalCount = 0;
+        this.floorTicker = null;
+        this.dropMs = 900;
+        this.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        this.seedCharacters();
+        this.bind();
+        this.loadCurrentStep();
+      }
+      seedCharacters() {
+        this.populateCharacters("A", 3);
+        this.populateCharacters("B", 3);
+      }
+      populateCharacters(side, count) {
+        const sets = { A: ["hat", "red", "blue"], B: ["blue", "hat", "red"] };
+        const root = this.ui["chars" + side];
+        const n = Math.max(1, Math.min(3, Number(count) || 1));
+        root.innerHTML = "";
+        sets[side].slice(0, n).forEach((type, i) => root.appendChild(this.createCharacter(type, i)));
+      }
+      extractVisualCount(text) {
+        const match = String(text || "").match(/(\d+)\s*명/);
+        if (!match) return 1;
+        const value = Number(match[1]);
+        if (!Number.isFinite(value)) return 1;
+        return Math.max(1, Math.min(3, value));
+      }
+      syncCharactersToOptions() {
+        this.populateCharacters("A", this.extractVisualCount(this.ui.optionAText.textContent));
+        this.populateCharacters("B", this.extractVisualCount(this.ui.optionBText.textContent));
+      }
+      createCharacter(type, idx) {
+        const el = document.createElement("div");
+        el.className = `character ${type}`;
+        el.dataset.d = String(idx);
+        ["p-hat","p-hair","p-head","p-eye l","p-eye r","p-mouth","p-arm l","p-arm r","p-body","p-leg l","p-leg r","p-shoe l","p-shoe r"]
+          .forEach(cls => { const s = document.createElement("span"); s.className = cls; el.appendChild(s); });
+        return el;
+      }
+      bind() {
+        this.ui.chooseA.addEventListener("click", () => this.vote("A"));
+        this.ui.chooseB.addEventListener("click", () => this.vote("B"));
+        this.ui.nextBtn.addEventListener("click", () => this.loadCurrentStep());
+        this.ui.summaryBtn.addEventListener("click", () => location.href = "/summary");
+        this.ui.doneSummaryBtn.addEventListener("click", () => location.href = "/summary");
+        this.ui.resetBtn.addEventListener("click", async () => { await fetch("/api/onboarding/reset",{method:"POST"}); location.href="/onboarding"; });
+        this.ui.restartBtn.addEventListener("click", async () => { await fetch("/api/onboarding/reset",{method:"POST"}); location.href="/onboarding"; });
+      }
+      async fetchJson(url, options) {
+        const res = await fetch(url, options); let data = null;
+        try { data = await res.json(); } catch (_) {}
+        return { res, data };
+      }
+      wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+      clearTicker() { if (this.floorTicker) { clearInterval(this.floorTicker); this.floorTicker = null; } }
+      setButtons(disabled) { this.ui.chooseA.disabled = disabled; this.ui.chooseB.disabled = disabled; }
+      setStatus(side, status) { this.ui["card"+side].dataset.status = status; this.ui["status"+side].textContent = status; }
+      setFloors(a, b) { if (a != null) this.ui.floorA.textContent = a; if (b != null) this.ui.floorB.textContent = b; }
+      baseFloor() { return `F${String(Math.max(0, Number(this.currentIndex||0))).padStart(2,"0")}`; }
+      resetCards() {
+        this.clearTicker();
+        ["A","B"].forEach(side => {
+          const c = this.ui["card"+side];
+          c.classList.remove("is-dropping","has-fallen","impact-burst");
+          void c.offsetWidth;
+          this.setStatus(side, "READY");
+        });
+        const f = this.baseFloor();
+        this.setFloors(f, f);
+      }
+      showSceneMessage(show) { this.ui.sceneMessage.classList.toggle("show", !!show); }
+      async loadProgress() {
+        const { res, data } = await this.fetchJson("/api/progress");
+        if (res.ok && data) { this.ui.progressText.textContent = `진행도: ${data.voted} / ${data.total}`; return data; }
+        if (data && data.code === "ONBOARDING_REQUIRED") { location.href = "/onboarding"; return null; }
+        this.ui.progressText.textContent = "진행도: 불러오기 실패"; return null;
+      }
+      async loadQuestionsMeta() {
+        const { res, data } = await this.fetchJson("/api/questions");
+        if (res.ok && Array.isArray(data)) { this.totalCount = data.length; return data; }
+        return [];
+      }
+      prepareQuestionView() {
+        this.state = "READY";
+        this.resetCards();
+        this.setButtons(false);
+        this.showSceneMessage(false);
+        this.ui.voteMsg.textContent = "";
+        this.ui.questionHint.textContent = "A 또는 B를 선택하세요.";
+        this.ui.resultCard.classList.add("hidden");
+        this.ui.doneCard.classList.add("hidden");
+        this.ui.nextBtn.classList.add("hidden");
+        this.ui.chooseA.classList.remove("hidden");
+        this.ui.chooseB.classList.remove("hidden");
+      }
+      showDone() {
+        this.state = "DONE"; this.resetCards();
+        this.setStatus("A","SAFE"); this.setStatus("B","SAFE"); this.setFloors("DONE","DONE");
+        this.ui.questionTitle.textContent = "모든 문항을 완료했습니다.";
+        this.ui.questionHint.textContent = "전체 결과를 확인하거나 처음부터 다시 시작할 수 있습니다.";
+        this.ui.questionIndexLabel.textContent = `문항 ${this.totalCount || 20} / ${this.totalCount || 20}`;
+        this.ui.optionAText.textContent = ""; this.ui.optionBText.textContent = "";
+        this.ui.resultCard.classList.add("hidden"); this.ui.doneCard.classList.remove("hidden");
+        this.ui.nextBtn.classList.add("hidden");
+        this.ui.chooseA.classList.add("hidden"); this.ui.chooseB.classList.add("hidden");
+        this.setButtons(true); this.showSceneMessage(false);
+      }
+      async loadCurrentStep() {
+        this.ui.voteMsg.textContent = ""; this.showSceneMessage(false);
+        await this.loadProgress();
+        const { res: nRes, data: next } = await this.fetchJson("/api/next");
+        if (!nRes.ok) {
+          if (next && next.code === "ONBOARDING_REQUIRED") { location.href = "/onboarding"; return; }
+          this.ui.questionTitle.textContent = "다음 문항을 불러오지 못했습니다."; this.ui.questionHint.textContent = "잠시 후 다시 시도해주세요."; this.setButtons(true); return;
+        }
+        if (next.done) { if (typeof next.total === "number") this.totalCount = next.total; this.showDone(); return; }
+        this.currentQuestionId = next.nextId;
+        const [list, detail] = await Promise.all([this.loadQuestionsMeta(), this.fetchJson(`/api/q/${this.currentQuestionId}`)]);
+        if (!detail.res.ok || !detail.data) { this.ui.questionTitle.textContent = "문항을 불러오지 못했습니다."; this.ui.questionHint.textContent = "잠시 후 다시 시도해주세요."; this.setButtons(true); return; }
+        const idx = list.findIndex(q => String(q.id) === String(this.currentQuestionId));
+        this.currentIndex = idx >= 0 ? idx + 1 : (next.index || 0);
+        this.ui.questionIndexLabel.textContent = `문항 ${this.currentIndex || "-"} / ${this.totalCount || next.total || 20}`;
+        this.ui.questionTitle.textContent = detail.data.title || "문항";
+        this.ui.optionAText.textContent = detail.data.optionA || "A";
+        this.ui.optionBText.textContent = detail.data.optionB || "B";
+        this.syncCharactersToOptions();
+        this.prepareQuestionView();
+        const existing = await this.fetchJson(`/api/q/${this.currentQuestionId}/result`);
+        if (existing.res.ok && existing.data) {
+          this.setButtons(true); this.ui.voteMsg.textContent = "이미 선택한 문항입니다. 결과를 확인하세요."; this.ui.questionHint.textContent = "이미 선택된 문항입니다.";
+          this.renderResult(existing.data, true); this.showSceneMessage(true);
+        }
+      }
+      startFloorCountdown(side) {
+        this.clearTicker();
+        const labels = ["B1","B2","B3","B4","B5","B6","--"]; let i = 0;
+        const selected = side === "A" ? this.ui.floorA : this.ui.floorB;
+        const other = side === "A" ? this.ui.floorB : this.ui.floorA;
+        other.textContent = "SAFE"; selected.textContent = labels[0];
+        this.floorTicker = setInterval(() => { i += 1; if (i >= labels.length) return this.clearTicker(); selected.textContent = labels[i]; }, 170);
+      }
+      async animateDrop(side) {
+        const safe = side === "A" ? "B" : "A";
+        this.setStatus(side, "SELECTED"); this.setStatus(safe, "READY");
+        if (this.reduced) {
+          this.state = side === "A" ? "A_DROPPING" : "B_DROPPING";
+          this.ui["card"+side].classList.add("has-fallen");
+          this.setStatus(side, "DONE"); this.setStatus(safe, "SAFE");
+          this.setFloors(side === "A" ? "DONE" : "SAFE", side === "B" ? "DONE" : "SAFE");
+          this.showSceneMessage(true); this.state = "DONE"; return;
+        }
+        await this.wait(180);
+        this.state = side === "A" ? "A_DROPPING" : "B_DROPPING";
+        this.setStatus(side, "DROPPING"); this.setStatus(safe, "SAFE");
+        this.startFloorCountdown(side);
+        this.ui["card"+side].classList.add("is-dropping");
+        this.showSceneMessage(false);
+        await this.wait(260); this.showSceneMessage(true);
+        await this.wait(Math.max(0, this.dropMs - 260));
+        this.ui["card"+side].classList.remove("is-dropping");
+        this.ui["card"+side].classList.add("has-fallen");
+        this.ui["card"+side].classList.add("impact-burst");
+        setTimeout(() => this.ui["card"+side].classList.remove("impact-burst"), 900);
+        this.clearTicker();
+        this.setFloors(side === "A" ? "DONE" : "SAFE", side === "B" ? "DONE" : "SAFE");
+        this.setStatus(side, "DONE"); this.state = "DONE";
+      }
+      renderStatCard(el, title, seg) {
+        if (!seg || typeof seg.totalCount !== "number") { el.innerHTML = `<h4>${title}</h4><div class=\"meta-text\">결과를 불러오지 못했습니다.</div>`; return; }
+        if (seg.totalCount < 20) { el.innerHTML = `<h4>${title}</h4><div class=\"meta-text\">표본 부족 (n=${seg.totalCount})</div>`; return; }
+        const a = Number(seg.aPercent || 0).toFixed(1), b = Number(seg.bPercent || 0).toFixed(1);
+        el.innerHTML = `<h4>${title}</h4><div class=\"meta-text\">표본수 n=${seg.totalCount}</div>
+        <div class=\"row\"><div class=\"lab\">A</div><div class=\"track\"><div class=\"fill a\" style=\"width:${a}%\"></div></div><div class=\"val\">${a}%</div></div>
+        <div class=\"row\"><div class=\"lab\">B</div><div class=\"track\"><div class=\"fill b\" style=\"width:${b}%\"></div></div><div class=\"val\">${b}%</div></div>`;
+      }
+      renderResult(data, already) {
+        this.renderStatCard(this.ui.overallResult, "전체", data.overall);
+        this.renderStatCard(this.ui.segmentResult, "내 성별/연령대", data.segment);
+        this.ui.resultCard.classList.remove("hidden");
+        this.ui.nextBtn.classList.remove("hidden");
+        this.ui.nextBtn.textContent = (this.totalCount > 0 && this.currentIndex >= this.totalCount) ? "완료 화면으로" : "다음 문항";
+        this.ui.questionHint.textContent = already ? "이미 선택한 문항입니다. 결과를 확인하세요." : "당신의 선택이 반영되었습니다. 결과를 확인하세요.";
+      }
+      async vote(side) {
+        if (!this.currentQuestionId) return;
+        if (this.state === "A_DROPPING" || this.state === "B_DROPPING") return;
+        if (this.state === "DONE" && !this.ui.resultCard.classList.contains("hidden")) return;
+        this.ui.voteMsg.textContent = ""; this.setButtons(true);
+        const { res, data } = await this.fetchJson(`/api/q/${this.currentQuestionId}/vote`, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ choice: side }) });
+        if (res.ok) {
+          this.ui.voteMsg.textContent = "선택이 저장되었습니다.";
+          const resultPromise = this.fetchJson(`/api/q/${this.currentQuestionId}/result`);
+          await this.animateDrop(side);
+          const result = await resultPromise;
+          if (result.res.ok && result.data) this.renderResult(result.data, false);
+          else { this.ui.voteMsg.textContent = "선택은 저장됐지만 결과를 불러오지 못했습니다."; this.setButtons(false); }
+          await this.loadProgress(); return;
+        }
+        if (data && data.code === "DUPLICATE_VOTE") {
+          this.ui.voteMsg.textContent = "이미 선택한 문항입니다. 결과를 표시합니다.";
+          const result = await this.fetchJson(`/api/q/${this.currentQuestionId}/result`);
+          if (result.res.ok && result.data) { this.showSceneMessage(true); this.renderResult(result.data, true); }
+          await this.loadProgress(); return;
+        }
+        if (data && data.code === "ONBOARDING_REQUIRED") { location.href = "/onboarding"; return; }
+        this.ui.voteMsg.textContent = "선택 저장에 실패했습니다."; this.setButtons(false);
+      }
+    }
+    window.addEventListener("DOMContentLoaded", () => new ElevatorDilemmaApp());
+  </script>
+</body>
+</html>

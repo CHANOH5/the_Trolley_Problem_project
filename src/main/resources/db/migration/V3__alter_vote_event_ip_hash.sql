@@ -1,0 +1,2 @@
+ALTER TABLE vote_event
+  MODIFY COLUMN ip_hash VARCHAR(64) NOT NULL;
