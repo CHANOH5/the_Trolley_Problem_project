@@ -50,7 +50,7 @@
     .card[data-status="SELECTED"]{border-color:#6a5b45;box-shadow:0 0 0 1px rgba(106,91,69,.3),0 0 20px rgba(106,91,69,.12)} .card[data-status="DROPPING"]{border-color:var(--warn);box-shadow:0 0 0 1px rgba(107,63,63,.3),0 0 22px rgba(188,108,108,.16)}
     .card[data-status="SAFE"]{border-color:var(--safe);box-shadow:0 0 0 1px rgba(63,86,70,.28),0 0 20px rgba(160,200,170,.12)} .card[data-status="SAFE"] .floor{color:#caffd7}
     .card[data-status="DROPPING"] .floor{color:#ffd9d9;border-color:#563c3c;text-shadow:0 0 8px rgba(255,130,130,.2)}
-    .card.is-dropping .car{animation:drop 900ms cubic-bezier(.08,.92,.18,1) forwards}.card.is-dropping .chars{animation:shake 120ms linear 8}.card.has-fallen .car{opacity:0;transform:translateX(-50%) translateY(420px)}
+      .card.is-dropping .car{animation:drop 900ms cubic-bezier(.08,.92,.18,1) forwards}.card.is-dropping .chars{animation:shake 120ms linear 8}.card.has-fallen .car{opacity:0;transform:translateX(-50%) translateY(500px)}
     .card.impact-burst .impact{animation:impact-show 520ms ease-out forwards}
     .card.impact-burst .dust{animation:dust-rise 680ms cubic-bezier(.17,.75,.25,1) forwards}
     .card.impact-burst .dust.d2{animation-duration:820ms}
@@ -345,7 +345,6 @@
       }
       renderStatCard(el, title, seg) {
         if (!seg || typeof seg.totalCount !== "number") { el.innerHTML = `<h4>${title}</h4><div class=\"meta-text\">결과를 불러오지 못했습니다.</div>`; return; }
-        if (seg.totalCount < 20) { el.innerHTML = `<h4>${title}</h4><div class=\"meta-text\">표본 부족 (n=${seg.totalCount})</div>`; return; }
         const a = Number(seg.aPercent || 0).toFixed(1), b = Number(seg.bPercent || 0).toFixed(1);
         el.innerHTML = `<h4>${title}</h4><div class=\"meta-text\">표본수 n=${seg.totalCount}</div>
         <div class=\"row\"><div class=\"lab\">A</div><div class=\"track\"><div class=\"fill a\" style=\"width:${a}%\"></div></div><div class=\"val\">${a}%</div></div>
